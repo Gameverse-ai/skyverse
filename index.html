@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <meta name="theme-color" content="#0e1d24" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%225.5%22 fill=%22none%22 stroke=%22%23f2a33c%22 stroke-width=%223%22/%3E%3C/svg%3E" />
+    <title>Skyverse</title>
+    <meta name="description" content="Three heroes, one city. Fly, swing or smash your way through every ring." />
+  </head>
+  <body>
+    <div id="stage" aria-hidden="true"></div>
+
+    <!-- Loading screen -->
+    <aside id="loader" class="loader">
+      <div class="loader__dial">
+        <svg class="loader__art" viewBox="0 0 200 200" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <circle class="dial__track" cx="100" cy="100" r="88" />
+          <circle class="dial__bar" id="loaderBar" cx="100" cy="100" r="88" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 100 100)" />
+          <path class="dial__hero" d="M100 62 L112 104 L138 126 L106 120 L100 138 L94 120 L62 126 L88 104 Z" />
+        </svg>
+      </div>
+      <h1 class="loader__title">Skyverse</h1>
+      <p class="loader__pct" id="loaderPct">0%</p>
+    </aside>
+
+    <!-- In-game HUD -->
+    <main id="hud" class="hud" hidden>
+      <canvas id="minimap" class="minimap" width="244" height="244" aria-label="Map"></canvas>
+
+      <div class="timer" id="timer" hidden>0:00.00</div>
+
+      <div class="topbar">
+        <button class="pill pill--round hide-paused" id="pauseBtn" title="Menu" aria-haspopup="dialog" aria-controls="pause" aria-expanded="false"><span class="sr">Menu</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14 M3 10h14 M3 14.5h9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+        </button>
+        <nav class="coursenav" aria-label="Courses">
+          <button class="pill pill--course" id="courseBtn" aria-haspopup="menu" aria-controls="courseMenu" aria-expanded="false">
+            <span class="pill__label" id="courseLabel">Manhattan</span>
+            <span class="caret" aria-hidden="true"></span>
+          </button>
+        </nav>
+        <button class="pill pill--round hide-paused" id="musicBtn" title="Music" aria-pressed="false"><span class="sr">Music</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 15.5V4.5l9-2v11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" /><circle cx="5" cy="15.5" r="2.4" fill="currentColor" /><circle cx="14" cy="13.5" r="2.4" fill="currentColor" /></svg>
+        </button>
+      </div>
+
+      <div class="coursemenu" id="courseMenu" role="menu" hidden>
+        <div class="coursemenu__scroll" id="courseList"></div>
+      </div>
+
+      <div class="titlecard" id="titleCard">
+        <div class="titlecard__name" id="titleName">Manhattan</div>
+        <div class="titlecard__sub" id="titleSub">Ten rings to find</div>
+      </div>
+
+      <div class="pointer hide-paused" id="pointer">
+        <svg class="pointer__arrow" id="pointerArrow" viewBox="0 0 48 56" aria-hidden="true">
+          <path d="M6 34 L24 12 L42 34" /><path d="M14 48 L24 36 L34 48" />
+        </svg>
+        <div class="pointer__label"><span id="pointerDir">↓</span> <span id="pointerDist">0 m</span></div>
+      </div>
+
+      <div class="grab" id="grab" role="status" aria-live="polite" hidden>
+        <span><kbd id="grabKey">G</kbd><b id="grabText">Pick up</b></span>
+        <span id="tossHint" hidden><kbd>T</kbd><b>Throw</b></span>
+      </div>
+
+      <button class="lockhint" id="lockHint">Click to play <span>Mouse looks around, Esc opens the menu</span></button>
+
+      <div class="maker" id="makerBar" hidden>
+        <b>Course maker</b>
+        <span><kbd>C</kbd> Drop checkpoint</span>
+        <span id="makerCount">0 placed</span>
+        <button id="makerSave" class="maker__btn">Save</button>
+        <button id="makerCancel" class="maker__btn maker__btn--ghost">Cancel</button>
+      </div>
+
+      <div class="controls" id="controls">
+        <span class="ctl"><kbd>WASD</kbd>Move</span>
+        <span class="ctl"><kbd>SHIFT</kbd>Boost</span>
+        <span class="herokeys" id="heroKeys"></span>
+        <span class="ctl"><kbd>G</kbd>Pick up</span>
+        <span class="ctl"><kbd>T</kbd>Throw</span>
+        <span class="ctl"><kbd>1 2 3</kbd>Change hero</span>
+        <span class="ctl ctl--esc"><kbd>ESC</kbd>Menu</span>
+        <span class="ctl ctl--face"><kbd>F</kbd>Face checkpoint</span>
+      </div>
+
+      <div class="touch" id="touch" aria-hidden="true">
+        <div class="joy" id="joy"><div class="joy__knob" id="joyKnob"></div></div>
+        <div class="tbtns">
+          <button class="tbtn tbtn--hot" data-key="Space">FLY</button>
+          <button class="tbtn" data-key="KeyE">RISE</button>
+          <button class="tbtn" data-key="KeyQ">DIVE</button>
+          <button class="tbtn" data-key="ShiftLeft">BOOST</button>
+          <button class="tbtn" data-key="KeyG">GRAB</button>
+          <button class="tbtn" data-key="KeyT">THROW</button>
+          <button class="tbtn" data-key="KeyX">PUNCH</button>
+        </div>
+      </div>
+
+      <div class="finish" id="finish" hidden>
+        <div class="finish__card">
+          <div class="finish__head">All rings found</div>
+          <div class="finish__time" id="finishTime">0:00.00</div>
+          <div class="finish__best" id="finishBest">BEST 0:00.00</div>
+          <div class="finish__row">
+            <button class="btn-dark" id="finishAgain">Fly again <kbd>R</kbd></button>
+            <button class="btn-line" id="finishCourses">Courses</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </main>
+
+    <!-- Pause dialog -->
+    <div class="pause" id="pause" role="dialog" aria-modal="true" aria-labelledby="pausedTitle" hidden>
+      <div class="pause__panel">
+        <section class="pview" id="pviewMain">
+          <h2 id="pausedTitle" class="pause__title">Taking a breather</h2>
+          <button class="resume" id="resumeBtn">Back to the city <kbd>ESC</kbd></button>
+          <nav class="gos" aria-label="Menu">
+            <button class="go" id="charBtn"><span class="avatar" id="avatar"></span><span>Change hero</span><kbd>1 2 3</kbd></button>
+            <button class="go" id="restartBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 6.5A6 6 0 1 1 4 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /><path d="M3 3v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg><span>Start the course again</span><kbd>R</kbd></button>
+            <button class="go" id="boardBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h10v4a5 5 0 0 1-10 0z M8 12h4l1 4H7z" fill="currentColor" /><path d="M5 5H2a3 3 0 0 0 3 4 M15 5h3a3 3 0 0 1-3 4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg><span>My best times</span><kbd>TAB</kbd></button>
+            <button class="go" id="makeBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="5" cy="15" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8" /><circle cx="15" cy="5" r="2.4" fill="currentColor" /><path d="M6.8 13.2 L13.2 6.8" stroke="currentColor" stroke-width="1.8" /></svg><span>Build a course</span></button>
+            <button class="go" id="helpLink"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2" /><path d="M7.6 7.6a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /><circle cx="10" cy="14.5" r="1.1" fill="currentColor" /></svg><span>How to play</span></button>
+          </nav>
+          <div class="sets">
+            <button class="set" id="soundTog"><span>Sound</span><em id="soundVal">ON</em></button>
+            <button class="set" id="skyTog"><span>Sky</span><em id="skyVal">SUNSET</em></button>
+            <button class="set" id="gfxTog"><span>Graphics</span><em id="gfxVal">AUTO</em></button>
+            <button class="set tog--off" id="fsTog"><span>Fullscreen</span><em id="fsVal">OFF</em></button>
+          </div>
+        </section>
+
+        <section class="pview" id="pviewSub" hidden>
+          <button class="back" id="backBtn"><span aria-hidden="true">←</span> Menu</button>
+          <h2 class="pause__title" id="subTitle">Best times</h2>
+          <div class="sub" id="subBody"></div>
+        </section>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
